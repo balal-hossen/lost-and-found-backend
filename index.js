@@ -92,6 +92,63 @@ async function run() {
       res.json(item);
     });
 
+
+//////////////
+// DELETE /items/:id
+app.delete('/items/:id', verifyJWT, async (req, res) => {
+  try {
+    const id = req.params.id;
+    const result = await itemsCollection.deleteOne({ _id: new ObjectId(id) });
+    if (result.deletedCount > 0) {
+      res.json({ success: true, deletedCount: result.deletedCount });
+    } else {
+      res.status(404).json({ success: false, message: "Item not found" });
+    }
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Failed to delete item" });
+  }
+});
+
+
+    //
+// ======= Update Item =======
+app.put('/items/:id', verifyJWT, async (req, res) => {
+  try {
+    const id = req.params.id;
+    const updatedItem = req.body;
+
+    const filter = { _id: new ObjectId(id) };
+    const updateDoc = {
+      $set: {
+        postType: updatedItem.postType,
+        thumbnail: updatedItem.thumbnail,
+        title: updatedItem.title,
+        description: updatedItem.description,
+        category: updatedItem.category,
+        location: updatedItem.location,
+        date: updatedItem.date,
+        userName: updatedItem.userName,
+        userEmail: updatedItem.userEmail,
+        userImage: updatedItem.userImage,
+        status: updatedItem.status,
+      },
+    };
+    const result = await itemsCollection.updateOne(filter, updateDoc);
+
+    if (result.modifiedCount > 0) {
+      res.json({ success: true, message: "Item updated successfully" });
+    } else {
+      res.json({ success: false, message: "No changes made or item not found" });
+    }
+  } catch (err) {
+    console.error("Update error:", err);
+    res.status(500).json({ success: false, message: "Failed to update item" });
+  }
+});
+
+
+
     // ======= Recovered Items =======
     app.post('/recovered', verifyJWT, async (req, res) => {
       try {
